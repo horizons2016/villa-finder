@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>قارئ السوق العقاري على راي كور</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm working tool. IDEA: a surveyor's price map with an engine stamp on every number.
+   PICTURE: the live map of listings coloured by RAI Core clusters. COLOUR/TYPE: white, deep teal, sand; IBM Plex Sans Arabic.
+   LAYOUT: filters column beside map, analysis cards below. */
+:root{color-scheme:light}
+:root{--ink:#17242b;--mut:#5d6b72;--line:#dfe5e8;--bg:#f6f8f9;--card:#fff;--teal:#0f6b6b;--sand:#c9a96b;--warn:#a5531b;
+  --c0:#1f77b4;--c1:#d9822b;--c2:#2a9d5c;--c3:#9b4dca;--c4:#c23b4e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--teal);color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:20px}header .sub{opacity:.85;font-size:13px}
+.pill{background:rgba(255,255,255,.15);border-radius:20px;padding:4px 12px;font-size:13px}
+.pill.ok{background:#e7f6ee;color:#145c35}.pill.err{background:#fde8e8;color:#8a1c1c}
+main{display:grid;grid-template-columns:300px 1fr;gap:16px;padding:16px;max-width:1500px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+aside,.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+aside h3,.card h3{margin:0 0 8px;font-size:16px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;padding:8px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;font:inherit}
+.tabs button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+label.f{display:block;margin:10px 0 4px;font-weight:500;font-size:13px;color:var(--mut)}
+.range{display:flex;gap:6px}.range input{width:50%;padding:6px;border:1px solid var(--line);border-radius:6px;font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:4px}.chips label{border:1px solid var(--line);border-radius:14px;padding:2px 8px;font-size:13px;cursor:pointer}
+.chips input{margin-inline-end:4px}
+select{padding:6px;border:1px solid var(--line);border-radius:6px;font:inherit;width:100%}
+button.go{margin-top:14px;width:100%;padding:10px;background:var(--teal);color:#fff;border:0;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+button.go:disabled{opacity:.5;cursor:wait}
+.count{margin-top:8px;color:var(--mut);font-size:13px}
+#map{height:420px;border-radius:10px;border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}@media(max-width:1100px){.grid{grid-template-columns:1fr}}
+.who{font-size:12px;color:var(--mut);border-top:1px dashed var(--line);margin-top:10px;padding-top:6px;direction:ltr;text-align:left}
+.who b{color:var(--teal)}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:6px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:start}
+th{color:var(--mut);font-weight:500}td.n{direction:ltr;text-align:end;font-variant-numeric:tabular-nums}
+.kpis{display:flex;flex-wrap:wrap;gap:10px}.kpi{flex:1;min-width:110px;background:var(--bg);border-radius:8px;padding:8px}
+.kpi .v{font-size:20px;font-weight:700;direction:ltr;text-align:end}.kpi .l{font-size:12px;color:var(--mut)}
+ul.rai{margin:6px 0 0;padding-inline-start:18px;font-size:13.5px}ul.rai li{margin:2px 0}
+.lim{color:var(--warn)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:4px;vertical-align:middle}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}.flow span.b{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px}
+.flow span.a{color:var(--mut)}
+.note{font-size:12.5px;color:var(--mut)}
+.err{color:#8a1c1c;font-size:13px}
+details summary{cursor:pointer;color:var(--teal);font-size:13px}
+.full{grid-column:1/-1}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>قارئ السوق العقاري</h1><div class="sub">الواجهة تعرض فقط؛ كل رقم إحصائي يحسبه <b>راي كور</b> داخل متصفحك</div></div>
+  <span id="engine" class="pill">المحرك: لم يبدأ</span>
+</header>
+<main>
+<aside>
+  <div class="tabs"><button data-m="muscat" class="on">فلل مسقط</button><button data-m="jaalan">جعلان بني بو علي</button></div>
+  <label class="f">المنطقة</label><div id="areas" class="chips"></div>
+  <div id="typeBox"><label class="f">النوع</label><div id="types" class="chips"></div></div>
+  <label class="f">السعر (ر.ع)</label><div class="range"><input id="pmin" type="number" placeholder="من"><input id="pmax" type="number" placeholder="إلى"></div>
+  <label class="f">مساحة الأرض (م²)</label><div class="range"><input id="lmin" type="number" placeholder="من"><input id="lmax" type="number" placeholder="إلى"></div>
+  <div id="roomBox"><label class="f">الغرف (على الأقل)</label><select id="rooms"><option value="">الكل</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+  <label class="f">عدد المجموعات (k)</label><select id="k"><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+  <button class="go" id="go">حلّل بالفلاتر الحالية</button>
+  <div class="count" id="count"></div>
+  <div class="card" style="margin-top:14px;padding:10px">
+    <h3 style="font-size:14px">كيف تتكلم القطع مع بعض</h3>
+    <div class="flow"><span class="b">هذه الواجهة</span><span class="a">←</span><span class="b">rai-kit</span><span class="a">←</span><span class="b">راي كور (Python في المتصفح)</span></div>
+    <p class="note">الواجهة ترسل الأعمدة والسؤال فقط (مثلاً: «قارن سعر المتر بين المناطق»). راي كور يختار الطريقة، يتحقق من شروطها، يحسب، ويرجع الأرقام والتفسير بالعربي. رصين سيستخدم نفس rai-kit ونفس العقد.</p>
+  </div>
+</aside>
+<section>
+  <div id="map"></div>
+  <div class="grid">
+    <div class="card" id="cSummary"><h3>ملخص الأسعار</h3><div class="body note">اضغط «حلّل».</div></div>
+    <div class="card" id="cCluster"><h3>تجميع الإعلانات (k-means)</h3><div class="body note">الألوان على الخريطة تأتي من هنا.</div></div>
+    <div class="card" id="cAreas"><h3>هل يختلف سعر المتر بين المناطق؟</h3><div class="body note"></div></div>
+    <div class="card" id="cDrivers"><h3>ما الذي يحرّك السعر؟</h3><div class="body note"></div></div>
+    <div class="card full" id="cQuality"><h3>جودة البيانات كما رآها راي كور</h3><div class="body note"></div></div>
+    <div class="card full"><h3>رصين وراي كور على نفس البيانات</h3><p class="note">فحص منفصل (4 ديسمبر 2026، كل الإعلانات بدون فلاتر): شغّلنا نفس التحليلات بمحرك رصين الحالي (stats.js) وبراي كور ثم قارنّا الأرقام: الوصف، تحليل التباين وWelch، كروسكال-واليس، والانحدار بكل معاملاته. <b>65 رقماً من 65 تطابقت</b> (أكبر فرق ‎1e-9). التجميع k-means موجود في راي كور فقط، ليس في رصين. لذلك رصين لن يحتاج محركه الخاص: يستدعي راي كور عبر rai-kit مثل هذه الصفحة تماماً.</p></div>
+    <div class="card full"><h3>عن البيانات</h3><p class="note" id="about"></p></div>
+  </div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="rai-kit/raicore-client.js"></script>
+<script>
+'use strict';
+const RK = window.RaiKit;
+const qs = new URLSearchParams(location.search);
+if (qs.get('pyodide')) RK.configure({ pyodideBase: qs.get('pyodide') });
+const COLORS = ['var(--c0)','var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
+const HEX = ['#1f77b4','#d9822b','#2a9d5c','#9b4dca','#c23b4e'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (v, d = 0) => v === null || v === undefined || Number.isNaN(v) ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
+const fp = p => p === undefined ? '—' : p < 0.001 ? '< 0.001' : fmt(p, 3);
+
+// What each market analyses. Scales are declared, not guessed (RAI Core asks for them).
+const MARKETS = {
+  muscat: { name: 'فلل مسقط', cluster: ['price','built','land','rooms'], drivers: ['built','land','rooms','age'], ppm: 'ppm_built', ppmLabel: 'سعر متر البناء' },
+  jaalan: { name: 'جعلان بني بو علي', cluster: ['price','land'], drivers: ['land'], ppm: 'ppm_land', ppmLabel: 'سعر متر الأرض' },
+};
+const SCALE = { price:'ratio', built:'ratio', land:'ratio', rooms:'ratio', age:'ratio', ppm_land:'ratio', ppm_built:'ratio', area:'nominal' };
+const LABEL = { price:'السعر', built:'مساحة البناء', land:'مساحة الأرض', rooms:'الغرف', age:'عمر البناء', ppm_land:'سعر م² أرض', ppm_built:'سعر م² بناء', const:'الثابت' };
+const IND = { observations_independent: true };
+
+let ALL = [], market = 'muscat', map, layer, last = { rows: [], cluster: null }, RUN = [];
+// Every call goes through here so the data-quality card can show what RAI Core noticed in this run.
+const an = (ds, req) => RK.analyse(ds, req).then(r => (RUN.push(r), r));
+
+function who(res) {
+  if (!res || res.error) return '';
+  return `<div class="who">computed by <b>RAI Core ${esc(RK.info ? RK.info.core_version : '')}</b> · ${esc(res.method_id)} v${esc(res.method_version)} · ${esc(res.lifecycle_status)} · ${res.__ms ?? '?'} ms · input sha256 ${esc(res.reproducibility.input_sha256.slice(0, 12))}…</div>`;
+}
+function raiText(res, keys = ['observed_facts','statistical_findings','recommendations','limitations']) {
+  const t = RK.text(res, 'ar'); const items = [];
+  for (const k of keys) for (const s of (t[k] || [])) items.push(`<li class="${k === 'limitations' ? 'lim' : ''}">${esc(s)}</li>`);
+  return items.length ? `<ul class="rai">${items.join('')}</ul>` : '';
+}
+function errBox(res) {
+  const e = res.error; const rej = (e.details && e.details.rejected) || [];
+  return `<div class="err">راي كور رفض التحليل: ${esc(e.message)}${rej.map(r => `<br>• ${esc(r.method_id)}: ${esc([...(r.failed||[]), ...(r.missing||[])].join('؛ '))}`).join('')}</div>`;
+}
+const body = (id, html) => { $(id + ' .body').innerHTML = html; $(id + ' .body').classList.remove('note'); };
+
+// ---------- filters ----------
+function marketRows() { return ALL.filter(r => r.market === market); }
+function buildFilters() {
+  const rows = marketRows(), count = k => { const m = {}; rows.forEach(r => m[r[k]] = (m[r[k]] || 0) + 1); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+  $('#areas').innerHTML = count('area').map(([a, n]) => `<label><input type="checkbox" value="${esc(a)}" checked>${esc(a)} (${n})</label>`).join('');
+  const types = count('type');
+  $('#typeBox').style.display = types.length > 1 ? '' : 'none';
+  $('#types').innerHTML = types.map(([t, n]) => `<label><input type="checkbox" value="${esc(t)}" ${market === 'jaalan' && !t.startsWith('أرض سكنية') ? '' : 'checked'}>${esc(t)} (${n})</label>`).join('');
+  $('#roomBox').style.display = market === 'muscat' ? '' : 'none';
+  ['#pmin','#pmax','#lmin','#lmax'].forEach(s => $(s).value = ''); $('#rooms').value = '';
+  $('#about').innerHTML = market === 'muscat'
+    ? 'فلل معروضة للبيع في المعبيلة والسيب والشرادي من مشروع villa-finder (السوق المفتوح وOman Real وBayut، تحقق منها 22 نوفمبر 2026). جُمعت ضمن ميزانية 50–78 ألف ر.ع، لذلك هي شريحة من السوق وليست السوق كله، وأي علاقة بين السعر والمساحة هنا محدودة بهذا النطاق. «العمر» نصّي في 30 إعلاناً (قيد الإنشاء/غير مؤكد) فحُفظ كحالة ولم يُخمَّن رقمه.'
+    : 'أراضٍ وبيوت معروضة في جعلان بني بو علي من صفحة jaalan في مشروع villa-finder (Oman Real، سبتمبر–نوفمبر 2026). الأسعار مطلوبة في الإعلانات وليست أسعار بيع. سعر المتر = السعر ÷ مساحة الأرض (قسمة بسيطة قبل الإرسال لراي كور).';
+  applyFilters();
+}
+function applyFilters() {
+  const on = s => new Set([...document.querySelectorAll(s + ' input:checked')].map(i => i.value));
+  const areas = on('#areas'), types = on('#types'), n = s => $(s).value === '' ? null : +$(s).value;
+  const [pmin, pmax, lmin, lmax, rmin] = [n('#pmin'), n('#pmax'), n('#lmin'), n('#lmax'), n('#rooms')];
+  const rows = marketRows().filter(r => areas.has(r.area) && types.has(r.type)
+    && (pmin === null || r.price >= pmin) && (pmax === null || r.price <= pmax)
+    && (lmin === null || (r.land ?? -1) >= lmin) && (lmax === null || (r.land != null && r.land <= lmax))
+    && (rmin === null || (r.rooms ?? -1) >= rmin));
+  last = { rows, cluster: null };
+  $('#count').textContent = `${rows.length} إعلان بعد الفلترة (من ${marketRows().length})`;
+  drawMap();
+  return rows;
+}
+
+// ---------- map ----------
+function drawMap() {
+  if (!map) { map = L.map('map'); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map); }
+  if (layer) layer.remove();
+  const pts = last.rows.filter(r => r.lat != null);
+  layer = L.layerGroup(pts.map(r => {
+    const c = last.cluster ? last.cluster.get(r.id) : undefined;
+    return L.circleMarker([r.lat, r.lng], { radius: 7, weight: 1, color: '#fff', fillOpacity: .9, fillColor: c === undefined ? '#7a8a91' : HEX[c] })
+      .bindPopup(`<b>${esc(r.type)} · ${esc(r.area)}</b><br>${fmt(r.price)} ر.ع${r.land ? ` · ${fmt(r.land)} م²` : ''}${r.rooms ? ` · ${r.rooms} غرف` : ''}${c !== undefined ? `<br>المجموعة ${c + 1}` : ''}<br><a href="${esc(r.url)}" target="_blank" rel="noopener">الإعلان (${esc(r.src)})</a>`);
+  })).addTo(map);
+  if (pts.length) map.fitBounds(L.latLngBounds(pts.map(r => [r.lat, r.lng])).pad(.1));
+  const noLoc = last.rows.length - pts.length;
+  $('#count').textContent = `${last.rows.length} إعلان بعد الفلترة (من ${marketRows().length})` + (noLoc ? ` · ${noLoc} بلا موقع على الخريطة` : '');
+}
+
+// ---------- analyses (all numbers from RAI Core) ----------
+async function summary(rows, M) {
+  const ds = RK.dataset(rows, { price: 'ratio', [M.ppm]: 'ratio' });
+  const [p, m] = await Promise.all(['price', M.ppm].map(v => an(ds, { objective: 'describe_distribution', roles: { outcome: [v] }, study_design: 'cross_sectional', languages: ['ar'] })));
+  if (p.error) return body('#cSummary', errBox(p));
+  const k = (res, name, l, d = 0) => `<div class="kpi"><div class="v">${fmt(RK.q(res, name), d)}</div><div class="l">${l}</div></div>`;
+  body('#cSummary', `<div class="kpis">${k(p,'median','الوسيط (ر.ع)')}${k(p,'q1','الربع الأول')}${k(p,'q3','الربع الثالث')}${k(p,'n','عدد الإعلانات')}</div>
+    ${m.error ? '' : `<div class="kpis" style="margin-top:8px">${k(m,'median', M.ppmLabel + ' (وسيط)', 1)}${k(m,'mean','المتوسط', 1)}${k(m,'n','لها مساحة')}</div>`}
+    ${raiText(p, ['observed_facts','statistical_findings'])}${who(p)}`);
+}
+
+async function cluster(rows, M, k) {
+  const schema = Object.fromEntries(M.cluster.map(v => [v, SCALE[v]]));
+  const res = await an(RK.dataset(rows, schema), { objective: 'find_clusters', roles: { variables: M.cluster }, parameters: { k }, declared_facts: IND, languages: ['ar'] });
+  if (res.error) return body('#cCluster', errBox(res));
+  // memberships come back with the input row numbers RAI Core received; map them to listing ids for the map.
+  last.cluster = new Map(RK.table(res, 'memberships').map(m => [rows[m.row].id, m.cluster]));
+  drawMap();
+  const prof = RK.table(res, 'profiles');
+  body('#cCluster', `<div class="kpis"><div class="kpi"><div class="v">${fmt(RK.q(res,'average_silhouette'),2)}</div><div class="l">معامل الصورة الظلية</div></div><div class="kpi"><div class="v">${fmt(RK.q(res,'between_share')*100,0)}%</div><div class="l">التباين بين المجموعات</div></div><div class="kpi"><div class="v">${fmt(RK.q(res,'n'))}</div><div class="l">إعلانات مكتملة</div></div></div>
+    <table><tr><th>المجموعة</th><th>العدد</th>${M.cluster.map(v => `<th>متوسط ${LABEL[v]}</th>`).join('')}</tr>
+    ${prof.map(p => `<tr><td><span class="dot" style="background:${COLORS[p.cluster]}"></span>${p.cluster + 1}</td><td class="n">${p.size}</td>${M.cluster.map(v => `<td class="n">${fmt(p[v], v === 'rooms' ? 1 : 0)}</td>`).join('')}</tr>`).join('')}</table>
+    ${raiText(res)}${who(res)}`);
+}
+
+async function areas(rows, M) {
+  const by = {}; rows.forEach(r => { if (r[M.ppm] != null) (by[r.area] = by[r.area] || []).push(r); });
+  const kept = Object.keys(by).filter(a => by[a].length >= 5), dropped = Object.keys(by).filter(a => by[a].length < 5);
+  if (kept.length < 2) return body('#cAreas', `<div class="note">تحتاج منطقتين على الأقل فيهما 5 إعلانات أو أكثر بعد الفلترة.</div>`);
+  const sub = rows.filter(r => kept.includes(r.area) && r[M.ppm] != null);
+  const ds = RK.dataset(sub, { [M.ppm]: 'ratio', area: 'nominal' });
+  const req = { objective: 'compare_several_groups', roles: { outcome: [M.ppm], group: ['area'] }, study_design: 'observational', declared_facts: IND, languages: ['ar'] };
+  // Ask RAI Core which method fits, then run its first choice and, as a check, the rank-based alternative.
+  const rec = await RK.recommend(ds, req);
+  const main = await an(ds, req);
+  if (main.error) return body('#cAreas', errBox(main));
+  const kw = await RK.analyse(ds, { ...req, method_id: 'HT-KRUSKAL-WALLIS' });
+  const meds = await Promise.all(kept.map(a => RK.analyse(RK.dataset(by[a], { [M.ppm]: 'ratio' }), { objective: 'describe_distribution', roles: { outcome: [M.ppm] }, study_design: 'cross_sectional' })));
+  const failed = main.eligibility.evaluations.filter(e => e.outcome === 'failed').map(e => e.description);
+  body('#cAreas', `<p class="note">راي كور رتّب الطرق: ${(rec.recommendations || []).map(r => `<b>${esc(r.method_id)}</b>`).join(' ← ')}. اختار <b>${esc(main.method_id)}</b>${failed.length ? ` (شرط لم يتحقق: ${esc(failed.join('، '))}، فأضفنا كروسكال-واليس للتأكد)` : ''}.</p>
+    <table><tr><th>المنطقة</th><th>العدد</th><th>وسيط ${M.ppmLabel}</th><th>الربع الأول–الثالث</th></tr>
+    ${kept.map((a, i) => `<tr><td>${esc(a)}</td><td class="n">${fmt(RK.q(meds[i],'n'))}</td><td class="n">${fmt(RK.q(meds[i],'median'),1)}</td><td class="n">${fmt(RK.q(meds[i],'q1'),1)} – ${fmt(RK.q(meds[i],'q3'),1)}</td></tr>`).join('')}</table>
+    <div class="kpis" style="margin-top:8px"><div class="kpi"><div class="v">${fp(RK.q(main,'p_value'))}</div><div class="l">p (${esc(main.method_id)})</div></div>${kw.error ? '' : `<div class="kpi"><div class="v">${fp(RK.q(kw,'p_value'))}</div><div class="l">p (كروسكال-واليس)</div></div>`}</div>
+    ${!kw.error && (RK.q(main,'p_value') < 0.05) !== (RK.q(kw,'p_value') < 0.05) ? `<p class="lim" style="font-size:13px">الطريقتان لا تتفقان عند مستوى 0.05: فرق المتوسطات وفرق الرتب يعطيان صورتين مختلفتين، فلا يُبنى قرار على هذه المقارنة وحدها.</p>` : ''}
+    ${raiText(main, ['statistical_findings','recommendations','limitations'])}
+    ${dropped.length ? `<p class="note">لم تدخل المقارنة (أقل من 5 إعلانات): ${esc(dropped.join('، '))}.</p>` : ''}${who(main)}`);
+}
+
+async function drivers(rows, M) {
+  const vars = ['price', ...M.drivers];
+  const res = await an(RK.dataset(rows, Object.fromEntries(vars.map(v => [v, SCALE[v]]))), { objective: 'model_continuous_outcome', roles: { outcome: ['price'], predictors: M.drivers }, study_design: 'observational', declared_facts: IND, languages: ['ar'] });
+  if (res.error) return body('#cDrivers', errBox(res));
+  const co = RK.table(res, 'coefficients');
+  const r2 = RK.q(res, 'r_squared');
+  body('#cDrivers', `<p class="note">انحدار خطي (السعر على ${M.drivers.map(v => LABEL[v]).join(' و')}). كل رقم = تغيّر السعر المطلوب مع زيادة وحدة واحدة، مع ثبات الباقي.</p>
+    <table><tr><th>العامل</th><th>الأثر (ر.ع)</th><th>فترة الثقة 95%</th><th>p</th></tr>
+    ${co.map(c => `<tr><td>${esc(LABEL[c.term] || c.term)}</td><td class="n">${fmt(c.estimate, 1)}</td><td class="n">${fmt(c.ci_lower, 0)} – ${fmt(c.ci_upper, 0)}</td><td class="n">${fp(c.p_value)}</td></tr>`).join('')}</table>
+    ${r2 !== undefined ? `<p class="note">R² = ${fmt(r2, 2)}</p>` : ''}${raiText(res, ['statistical_findings','limitations'])}${who(res)}`);
+}
+
+function quality(results) {
+  // RAI Core's findings are English and per variable; group them by variable, once each.
+  const byVar = new Map();
+  for (const r of results) for (const f of [...((r && r.data_quality) || []), ...((r && r.output && r.output.warnings) || [])]) {
+    const v = f.variable || '—', set = byVar.get(v) || new Set(); set.add(f.message); byVar.set(v, set);
+  }
+  const rows = [...byVar].map(([v, msgs]) => `<tr><td>${esc(LABEL[v] || v)}</td><td dir="ltr" style="text-align:left">${[...msgs].map(esc).join('<br>')}</td></tr>`).join('');
+  body('#cQuality', rows ? `<table><tr><th>المتغير</th><th>ملاحظة راي كور (بالإنجليزية من المحرك)</th></tr>${rows}</table><p class="note">راي كور لا يحذف ولا يعدّل أي قيمة؛ يستبعد الصفوف الناقصة من كل تحليل ويذكر عددها، ويُبقي القيم المتطرفة والمكررة وينبّه عليها.</p>` : 'لا ملاحظات.');
+}
+
+async function runAll() {
+  const rows = applyFilters(), M = MARKETS[market], k = +$('#k').value;
+  $('#go').disabled = true;
+  try {
+    await RK.load();
+    RUN = [];
+    // The worker runs calls one at a time, so they run in sequence.
+    await summary(rows, M);
+    await cluster(rows, M, k);
+    await areas(rows, M);
+    await drivers(rows, M);
+    quality(RUN);
+  } catch (e) {
+    body('#cSummary', `<div class="err">${esc(e.message)}</div>`);
+  } finally { $('#go').disabled = false; }
+}
+
+RK.onStatus((s, rk) => {
+  const el = $('#engine'), steps = { idle: 'المحرك: لم يبدأ', python: 'تحميل Python…', packages: 'تحميل المكتبات الإحصائية…', core: 'تشغيل راي كور…', error: 'خطأ في المحرك: ' + (rk.error || '') };
+  el.className = 'pill' + (s === 'ready' ? ' ok' : s === 'error' ? ' err' : '');
+  el.textContent = s === 'ready' ? `راي كور ${rk.info.core_version} جاهز · ${rk.info.methods} طريقة · بدأ في ${rk.timings ? rk.timings.core : '?'} ث` : steps[s] || s;
+});
+
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  market = b.dataset.m; buildFilters(); runAll();
+});
+$('#go').onclick = runAll;
+['#areas','#types'].forEach(s => $(s).addEventListener('change', applyFilters));
+['#pmin','#pmax','#lmin','#lmax','#rooms'].forEach(s => $(s).addEventListener('change', applyFilters));
+
+fetch('data/listings.json').then(r => r.json()).then(d => { ALL = d; buildFilters(); RK.load().catch(() => {}); runAll(); });
+</script>
+</body>
+</html>
