@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فلل وأراضي مسقط</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Reem+Kufi:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1718);--card:light-dark(#f5f7f6,#152224);--ink:light-dark(#152223,#e8efee);--mute:light-dark(#5b6b6c,#9fb1b1);--line:light-dark(#dde5e4,#24383a);--lead:light-dark(#0f5257,#5fb7b0);--acc:#e9a23b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+header{padding:14px max(3vw,12px) 6px}
+h1{font:700 clamp(22px,3.2vw,32px)/1.1 "Reem Kufi","IBM Plex Sans Arabic",sans-serif;margin:0;color:var(--lead)}
+.sub{margin:4px 0 0;color:var(--mute);font-size:14px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;padding:8px max(3vw,12px);align-items:flex-end;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1000}
+.filters label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:2px}
+select,input{font:inherit;font-size:15px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 8px}
+input[type=number]{width:120px}
+.pill{display:flex;gap:4px;flex-wrap:wrap}
+.pill button{font:inherit;font-size:13px;min-height:36px;padding:0 10px;border-radius:18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.pill button[aria-pressed=true]{color:#fff;border-color:transparent}
+.count{margin-inline-start:auto;font-weight:700;color:var(--lead);align-self:center}
+.wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);height:calc(100vh - 160px);min-height:520px}
+#map{height:100%}
+.list{overflow-y:auto;padding:10px;display:grid;gap:10px;align-content:start;border-inline-start:1px solid var(--line)}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;display:grid;gap:6px}
+.c.sel{outline:3px solid var(--acc)}
+.c .t{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.c h3{margin:0;font-size:15px;line-height:1.35}
+.price{font:700 20px/1 "Reem Kufi","IBM Plex Sans Arabic";color:var(--lead);white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:5px}.tags span{font-size:12px;border:1px solid var(--line);border-radius:7px;padding:1px 7px;background:var(--bg);white-space:nowrap}
+.good{color:#1f7a4d;font-weight:700}.bad{color:#b3412b;font-weight:700}
+.note{font-size:12px;color:var(--mute)}
+.lk{display:flex;gap:12px;font-size:13px;flex-wrap:wrap}.lk a{color:var(--lead);font-weight:500}
+.st{font-size:12px;border-radius:7px;padding:2px 8px;color:#fff!important;border:0!important;white-space:nowrap}
+.pin{display:grid;place-items:center;font:700 11px/1 "IBM Plex Sans Arabic";color:#fff;border-radius:10px;border:2px solid #fff;box-shadow:0 1px 4px #0006;padding:3px 5px;white-space:nowrap}
+.more{font:inherit;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--lead);font-weight:700;cursor:pointer}
+.leaflet-popup-content{font:14px/1.5 "IBM Plex Sans Arabic",sans-serif;direction:rtl;text-align:right;margin:10px 12px}
+.leaflet-popup-content a{color:#0f5257;font-weight:700}
+.marker-cluster div{font:700 12px/30px "IBM Plex Sans Arabic",sans-serif}
+footer{font-size:12px;color:var(--mute);padding:10px max(3vw,12px) 18px}
+.mbar,.strip,.sheetHead,.shade{display:none}
+@media(max-width:760px){
+ header{padding:10px 12px 6px}h1{font-size:20px}.sub{display:none}
+ .mbar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1100}
+ .mbar button{font:inherit;font-size:15px;min-height:42px;padding:0 14px;border-radius:21px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+ .seg{display:flex;border:1px solid var(--line);border-radius:21px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:40px}
+ .seg button[aria-pressed=true]{background:var(--lead);color:#fff}
+ .mbar .count{font-size:13px}
+ .filters{display:none;position:fixed;inset:auto 0 0 0;max-height:85dvh;overflow-y:auto;z-index:2000;border:0;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #0005;padding:14px 16px 20px;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:12px}
+ .filters>*{width:100%;flex:none}.filters.open{display:flex}.filters select{min-height:46px}.filters .count{display:none}
+ .prow{display:flex;gap:8px}.prow label{flex:1}.prow input{width:100%}
+ .filters .pill::before{content:attr(data-t);display:block;width:100%;font-size:13px;color:var(--mute)}
+ .sheetHead{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:17px}
+ .sheetHead button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--lead);color:#fff}
+ .shade{position:fixed;inset:0;background:#0006;z-index:1900}.shade.open{display:block}
+ .wrap{display:block;height:auto;min-height:0}
+ body[data-view=map] .list{display:none}body[data-view=list] #map,body[data-view=list] .strip{display:none}
+ body #map{height:calc(100dvh - 104px)}
+ .list{padding:10px 12px 20px;border:0}
+ .strip{display:flex;position:fixed;inset:auto 0 calc(12px + env(safe-area-inset-bottom)) 0;z-index:1050;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 12px;scrollbar-width:none}
+ .strip:empty{display:none}
+ .strip .c{flex:0 0 86%;scroll-snap-align:center;box-shadow:0 4px 16px #0004;background:var(--bg);padding:10px 12px;gap:4px}
+ .leaflet-popup{display:none}footer{display:none}body[data-view=list] footer{display:block}
+}
+@media(min-width:761px){.prow{display:contents}}
+@media(max-width:980px) and (min-width:761px){.wrap{grid-template-columns:1fr;height:auto}#map{height:58vh}.list{border:0;overflow:visible}}
+</style></head>
+<body data-view="map">
+<header>
+  <h1>فلل وأراضي سكنية للبيع في مسقط</h1>
+  <p class="sub" id="sub">جاري تحميل البيانات…</p>
+</header>
+<div class="mbar"><button id="mf">الفلاتر</button><div class="seg" role="group" aria-label="طريقة العرض"><button id="vm" aria-pressed="true">الخريطة</button><button id="vl" aria-pressed="false">القائمة</button></div><span class="count" id="mcnt"></span></div>
+<div class="shade" id="shade"></div>
+<div class="filters" id="filters" role="group" aria-label="الفلاتر">
+  <div class="sheetHead"><span>الفلاتر</span><button id="mclose">عرض النتائج</button></div>
+  <div class="pill" id="ft" data-t="نوع العقار"></div>
+  <div class="prow"><label>السعر من<input type="number" id="pmin" inputmode="numeric" placeholder="أي سعر" step="1000"></label><label>السعر إلى<input type="number" id="pmax" inputmode="numeric" placeholder="بدون سقف" step="1000"></label></div>
+  <label>الولاية<select id="fw"><option value="">كل مسقط</option></select></label>
+  <label>المنطقة<select id="fa"><option value="">الكل</option></select></label>
+  <label>غرف النوم (للفلل)<select id="fr"><option value="0">أي عدد</option><option value="3">3 فأكثر</option><option value="4">4 فأكثر</option><option value="5">5 فأكثر</option><option value="6">6 فأكثر</option></select></label>
+  <label>أقل مساحة أرض<select id="fla"><option value="0">أي مساحة</option><option value="400">400 م² فأكثر</option><option value="600">600 م² فأكثر</option><option value="800">800 م² فأكثر</option><option value="1000">1000 م² فأكثر</option></select></label>
+  <label>ترتيب<select id="fo"><option value="p">الأرخص سعرًا</option><option value="vs">الأرخص مقارنة بالمنطقة</option><option value="ppm">أقل سعر للمتر</option><option value="la">الأكبر مساحة</option><option value="d">الأحدث نشرًا</option><option value="pd">الأغلى سعرًا</option></select></label>
+  <span class="count" id="cnt"></span>
+</div>
+<div class="wrap"><div id="map" aria-label="الخريطة"></div><div class="list" id="list"></div></div>
+<div class="strip" id="strip"></div>
+<footer>البيانات من Oman Real، جُمعت بتاريخ 7 ديسمبر 2026، وتشمل الفلل والبيوت والأراضي السكنية في محافظة مسقط. الإعلانات المكررة بنفس رقم الكروكي والمساحة والسعر دُمجت في إعلان واحد. "سعر المتر" للأرض محسوب على مساحة الأرض، وللفيلا على مساحة البناء. "مقارنة بالمنطقة" تقارن سعر المتر بالوسيط لنفس نوع العقار في نفس المنطقة، إذا فيها 5 إعلانات أو أكثر. بعض المعلنين يستخدمون نفس رقم الكروكي لعدة قطع، فموقعها على الخريطة تقريبي. الأسعار هي المطلوبة في الإعلانات وليست أسعار بيع نهائية.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
+<script>
+(async()=>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>Number(n).toLocaleString('en-US');
+const mob=()=>matchMedia('(max-width:760px)').matches;
+const TN={v:'فيلا / بيت',l:'أرض سكنية',m:'أرض سكني تجاري'},TC={v:'#0f5257',l:'#b5651d',m:'#6b5b95'};
+const on=new Set(['v','l']);
+let raw;try{raw=await fetch('../data/muscat.json').then(r=>r.json())}catch(e){$('#sub').textContent='تعذّر تحميل البيانات، حدّث الصفحة.';return}
+const V=raw.map(r=>({id:r[0],t:r[1],p:r[2],la:r[3],bu:r[4],ro:r[5],w:r[6],a:r[7],lat:r[8],lng:r[9],k:r[10],d:r[11],n:r[12],hi:r[13],ppm:r[14]||null,vs:r[15]===''?null:r[15],kc:r[16]}));
+const nv=V.filter(v=>v.t==='v').length;
+$('#sub').textContent=`${fmt(V.length)} عقار من Oman Real: ${fmt(nv)} فيلا وبيت، والباقي أراضٍ سكنية. حدّد السعر والنوع والولاية من الفلاتر.`;
+const ws=[...new Set(V.map(v=>v.w))].sort((a,b)=>V.filter(v=>v.w===b).length-V.filter(v=>v.w===a).length);
+$('#fw').insertAdjacentHTML('beforeend',ws.map(w=>`<option>${esc(w)}</option>`).join(''));
+function fillAreas(){const w=$('#fw').value;const c={};V.forEach(v=>{if(!w||v.w===w)c[v.a]=(c[v.a]||0)+1});$('#fa').innerHTML='<option value="">الكل</option>'+Object.keys(c).sort().map(a=>`<option value="${esc(a)}">${esc(a)} (${c[a]})</option>`).join('')}
+fillAreas();
+function paint(){$('#ft').innerHTML=Object.keys(TN).map(t=>`<button data-t="${t}" aria-pressed="${on.has(t)}" style="${on.has(t)?'background:'+TC[t]:''}">${TN[t]}</button>`).join('')}
+const map=L.map('map',{zoomControl:true}).setView([23.58,58.3],11);
+const street=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri'});
+L.control.layers({'خريطة':street,'قمر صناعي':sat},null,{position:'topleft'}).addTo(map);
+const cl=L.markerClusterGroup({chunkedLoading:true,maxClusterRadius:45,disableClusteringAtZoom:17,spiderfyOnMaxZoom:true});map.addLayer(cl);
+const label=v=>v.p>=1000000?(v.p/1e6).toFixed(1)+'M':Math.round(v.p/1000)+'k';
+const mk={};
+function marker(v){if(mk[v.id])return mk[v.id];const m=L.marker([v.lat,v.lng],{icon:L.divIcon({className:'',html:`<div class="pin" style="background:${TC[v.t]}">${label(v)}</div>`,iconSize:[40,20],iconAnchor:[20,10]})}).bindPopup(()=>popup(v));m.on('click',()=>{if(mob())showStrip(v);else sel(v.id,false)});return mk[v.id]=m}
+const vsTxt=v=>v.vs==null?'':(v.vs<=-10?`<span class="good">أرخص من متوسط المنطقة بـ${-v.vs}%</span>`:(v.vs>=10?`<span class="bad">أغلى من متوسط المنطقة بـ${v.vs}%</span>`:'قريب من متوسط المنطقة'));
+const links=v=>`<a href="https://omanreal.com/properties/${v.id}" target="_blank" rel="noopener">الإعلان (Oman Real)</a><a href="https://www.google.com/maps?q=${v.lat},${v.lng}" target="_blank" rel="noopener">Google Maps</a>`;
+function popup(v){return `<b>${TN[v.t]} · ${esc(v.a)}، ${esc(v.w)}</b><br><b style="font-size:17px">${fmt(v.p)} ر.ع</b>${v.la?` · أرض ${fmt(v.la)} م²`:''}${v.bu?` · بناء ${fmt(v.bu)} م²`:''}${v.ro?` · ${v.ro} غرف`:''}<br>${vsTxt(v)}<br>${links(v).replace('</a><a',' </a> · <a')}`}
+function card(v,small){return `<article class="c" data-r="${v.id}" tabindex="0"><div class="t"><h3>${esc(v.a)}، ${esc(v.w)}</h3><span class="price">${fmt(v.p)}</span></div>
+ <div class="tags"><span class="st" style="background:${TC[v.t]}">${TN[v.t]}</span>${v.ro?`<span>${v.ro} غرف</span>`:''}${v.la?`<span>أرض ${fmt(v.la)} م²</span>`:''}${v.bu?`<span>بناء ${fmt(v.bu)} م²</span>`:''}${v.ppm?`<span>${fmt(v.ppm)} ر.ع/م²</span>`:''}${small?'':`<span>نُشر ${v.d}</span>`}</div>
+ ${v.vs!=null?`<div class="note">${vsTxt(v)}</div>`:''}${v.n>1?`<div class="note">منشور ${v.n} مرات بنفس المواصفات${v.hi>v.p?`، وأعلى سعر ${fmt(v.hi)}`:''}</div>`:''}${!small&&v.kc>=3?`<div class="note">المعلن استخدم نفس الكروكي لـ${v.kc} إعلانات، فالموقع تقريبي</div>`:''}
+ <div class="lk">${links(v)}${!small&&v.k?`<span class="note">كروكي ${esc(v.k)}</span>`:''}</div></article>`}
+function filtered(){const a=+$('#pmin').value||0,b=+$('#pmax').value||Infinity,w=$('#fw').value,ar=$('#fa').value,r=+$('#fr').value,ml=+$('#fla').value,o=$('#fo').value;
+ const R=V.filter(v=>on.has(v.t)&&v.p>=a&&v.p<=b&&(!w||v.w===w)&&(!ar||v.a===ar)&&(!r||v.t!=='v'||v.ro>=r)&&(!ml||v.la>=ml));
+ const k={p:v=>v.p,pd:v=>-v.p,vs:v=>v.vs??999,ppm:v=>v.ppm??1e9,la:v=>-(v.la||0),d:v=>-Date.parse(v.d)}[o];return R.sort((x,y)=>k(x)-k(y))}
+let cur=[],shown=0;const PAGE=60;
+function render(){cur=filtered();cl.clearLayers();cl.addLayers(cur.map(marker));
+ const t=`${fmt(cur.length)} عقار`;$('#cnt').textContent=t;$('#mcnt').textContent=t;shown=0;$('#list').innerHTML='';more();$('#strip').innerHTML=''}
+function more(){const s=cur.slice(shown,shown+PAGE);shown+=s.length;$('#list .more')?.remove();
+ $('#list').insertAdjacentHTML('beforeend',s.map(v=>card(v,false)).join('')||(shown?'':'<p class="note">ما فيه نتائج بهذي الفلاتر.</p>'));
+ if(shown<cur.length)$('#list').insertAdjacentHTML('beforeend',`<button class="more">عرض ${Math.min(PAGE,cur.length-shown)} عقار إضافي (باقي ${fmt(cur.length-shown)})</button>`)}
+const byId=Object.fromEntries(V.map(v=>[v.id,v]));
+function sel(id,fly=true){document.querySelectorAll('.c.sel').forEach(c=>c.classList.remove('sel'));const c=document.querySelector(`${mob()?'#strip':'#list'} .c[data-r="${id}"]`);if(c){c.classList.add('sel');if(!fly)c.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}
+ if(fly&&byId[id]){const m=marker(byId[id]);cl.zoomToShowLayer(m,()=>{if(!mob())m.openPopup()})}}
+function showStrip(v){const near=cur.filter(x=>Math.abs(x.lat-v.lat)<.01&&Math.abs(x.lng-v.lng)<.01).slice(0,20);const L2=[v,...near.filter(x=>x.id!==v.id)];$('#strip').innerHTML=L2.map(x=>card(x,true)).join('');sel(v.id,false)}
+function view(v){document.body.dataset.view=v;$('#vm').setAttribute('aria-pressed',v==='map');$('#vl').setAttribute('aria-pressed',v==='list');if(v==='map')setTimeout(()=>map.invalidateSize(),30)}
+$('#list').addEventListener('click',e=>{if(e.target.closest('.more')){more();return}if(e.target.closest('a'))return;const c=e.target.closest('.c');if(!c)return;if(mob()){view('map');setTimeout(()=>{showStrip(byId[c.dataset.r]);sel(c.dataset.r)},60)}else sel(c.dataset.r)});
+$('#strip').addEventListener('click',e=>{if(e.target.closest('a'))return;const c=e.target.closest('.c');if(c)sel(c.dataset.r)});
+map.on('click',()=>{if(mob())$('#strip').innerHTML=''});
+$('#vm').addEventListener('click',()=>view('map'));$('#vl').addEventListener('click',()=>view('list'));
+const sheet=o=>{$('#filters').classList.toggle('open',o);$('#shade').classList.toggle('open',o)};
+$('#mf').addEventListener('click',()=>sheet(true));$('#mclose').addEventListener('click',()=>sheet(false));$('#shade').addEventListener('click',()=>sheet(false));
+let tm;['#pmin','#pmax'].forEach(s=>$(s).addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(render,350)}));
+$('#fw').addEventListener('change',()=>{fillAreas();render();const R=cur;if(R.length)map.fitBounds(L.latLngBounds(R.map(v=>[v.lat,v.lng])),{padding:[20,20]})});
+['#fa','#fr','#fla','#fo'].forEach(s=>$(s).addEventListener('change',render));
+$('#ft').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;on.has(b.dataset.t)?on.delete(b.dataset.t):on.add(b.dataset.t);paint();render()});
+addEventListener('resize',()=>map.invalidateSize());
+paint();render();
+})();
+</script>
+</body></html>
