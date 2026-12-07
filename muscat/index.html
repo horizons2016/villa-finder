@@ -6,6 +6,7 @@
 <title>فلل وأراضي مسقط</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.min.css">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Reem+Kufi:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0d1718);--card:light-dark(#f5f7f6,#152224);--ink:light-dark(#152223,#e8efee);--mute:light-dark(#5b6b6c,#9fb1b1);--line:light-dark(#dde5e4,#24383a);--lead:light-dark(#0f5257,#5fb7b0);--acc:#e9a23b}
@@ -120,9 +121,9 @@ const vsTxt=v=>v.vs==null?'':(v.vs<=-10?`<span class="good">أرخص من متو
 const links=v=>`<a href="https://omanreal.com/properties/${v.id}" target="_blank" rel="noopener">الإعلان (Oman Real)</a><a href="https://www.google.com/maps?q=${v.lat},${v.lng}" target="_blank" rel="noopener">Google Maps</a>`;
 function popup(v){return `<b>${TN[v.t]} · ${esc(v.a)}، ${esc(v.w)}</b><br><b style="font-size:17px">${fmt(v.p)} ر.ع</b>${v.la?` · أرض ${fmt(v.la)} م²`:''}${v.bu?` · بناء ${fmt(v.bu)} م²`:''}${v.ro?` · ${v.ro} غرف`:''}<br>${vsTxt(v)}<br>${links(v).replace('</a><a',' </a> · <a')}`}
 function card(v,small){return `<article class="c" data-r="${v.id}" tabindex="0"><div class="t"><h3>${esc(v.a)}، ${esc(v.w)}</h3><span class="price">${fmt(v.p)}</span></div>
- <div class="tags"><span class="st" style="background:${TC[v.t]}">${TN[v.t]}</span>${v.ro?`<span>${v.ro} غرف</span>`:''}${v.la?`<span>أرض ${fmt(v.la)} م²</span>`:''}${v.bu?`<span>بناء ${fmt(v.bu)} م²</span>`:''}${v.ppm?`<span>${fmt(v.ppm)} ر.ع/م²</span>`:''}${small?'':`<span>نُشر ${v.d}</span>`}</div>
+ <div class="tags"><span class="st" style="background:${TC[v.t]}">${TN[v.t]}</span>${v.ro?`<span>${v.ro} غرف</span>`:''}${v.la?`<span>أرض ${fmt(v.la)} م²</span>`:''}${v.bu?`<span>بناء ${fmt(v.bu)} م²</span>`:''}${v.ppm?`<span>${fmt(v.ppm)} ر.ع/م²</span>`:''}${small?'':`<span>نُشر <bdi dir="ltr">${v.d}</bdi></span>`}</div>
  ${v.vs!=null?`<div class="note">${vsTxt(v)}</div>`:''}${v.n>1?`<div class="note">منشور ${v.n} مرات بنفس المواصفات${v.hi>v.p?`، وأعلى سعر ${fmt(v.hi)}`:''}</div>`:''}${!small&&v.kc>=3?`<div class="note">المعلن استخدم نفس الكروكي لـ${v.kc} إعلانات، فالموقع تقريبي</div>`:''}
- <div class="lk">${links(v)}${!small&&v.k?`<span class="note">كروكي ${esc(v.k)}</span>`:''}</div></article>`}
+ <div class="lk">${links(v)}${!small&&v.k?`<span class="note">كروكي <bdi dir="ltr">${esc(v.k)}</bdi></span>`:''}</div></article>`}
 function filtered(){const a=+$('#pmin').value||0,b=+$('#pmax').value||Infinity,w=$('#fw').value,ar=$('#fa').value,r=+$('#fr').value,ml=+$('#fla').value,o=$('#fo').value;
  const R=V.filter(v=>on.has(v.t)&&v.p>=a&&v.p<=b&&(!w||v.w===w)&&(!ar||v.a===ar)&&(!r||v.t!=='v'||v.ro>=r)&&(!ml||v.la>=ml));
  const k={p:v=>v.p,pd:v=>-v.p,vs:v=>v.vs??999,ppm:v=>v.ppm??1e9,la:v=>-(v.la||0),d:v=>-Date.parse(v.d)}[o];return R.sort((x,y)=>k(x)-k(y))}
