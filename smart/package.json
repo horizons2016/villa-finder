@@ -1,0 +1,9 @@
+{
+  "name": "rai-smart-property",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "RAI Smart Property — static geospatial decision-intelligence MVP (no build step).",
+  "scripts": { "test": "node --test tests/*.test.js" },
+  "license": "UNLICENSED"
+}

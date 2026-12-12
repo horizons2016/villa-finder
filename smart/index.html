@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.tile.openstreetmap.org https://server.arcgisonline.com https://cdnjs.cloudflare.com; connect-src 'self' https://api.open-meteo.com https://archive-api.open-meteo.com https://air-quality-api.open-meteo.com https://overpass-api.de https://router.project-osrm.org https://nominatim.openstreetmap.org; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>رأي العقاري الذكي — RAI Smart Property</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top no-print">
+  <div class="brand"><span class="mark">رأي</span><div><b data-t="app"></b><small data-t="appSub"></small></div></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="analyze" class="on" data-t="tabAnalyze"></button>
+    <button role="tab" data-tab="profile" data-t="tabProfile" disabled></button>
+    <button role="tab" data-tab="compare" data-t="tabCompare"></button>
+    <button role="tab" data-tab="method" data-t="tabMethod"></button>
+  </nav>
+  <button id="langBtn" class="ghost" data-t="lang"></button>
+</header>
+
+<main>
+  <!-- ANALYZE -->
+  <section id="tab-analyze" class="tab on">
+    <div class="split">
+      <form id="form" class="panel" autocomplete="off" novalidate>
+        <h3 data-t="step1"></h3>
+        <div class="row"><input id="coords" inputmode="decimal" data-ph="coordsPh"><button type="button" id="coordsBtn" data-t="useCoords"></button></div>
+        <p class="hint" data-t="clickMap"></p>
+        <div class="row"><input id="q" maxlength="200" data-ph="searchPh"><button type="button" id="searchBtn" data-t="search"></button></div>
+        <ul id="searchRes" class="results"></ul>
+        <div class="row"><input id="listing" maxlength="200" data-ph="listingPh"><button type="button" id="listingBtn" data-t="findListing"></button></div>
+        <label class="chk"><input type="checkbox" id="showListings"> <span data-t="showListings"></span></label>
+        <p id="locMsg" class="msg" aria-live="polite"></p>
+
+        <h3 data-t="step2"></h3>
+        <div class="grid2">
+          <label><span data-t="purpose"></span><select id="purpose"></select></label>
+          <label><span data-t="type"></span><select id="ptype"></select></label>
+          <label><span data-t="price"></span><input id="price" type="number" min="0" step="500"></label>
+          <label><span data-t="land"></span><input id="land" type="number" min="0"></label>
+          <label><span data-t="build"></span><input id="build" type="number" min="0"></label>
+          <label><span data-t="year"></span><input id="year" type="number" min="1950" max="2035"></label>
+          <label><span data-t="radius"></span><select id="radius"><option value="1000">1 km</option><option value="2000">2 km</option><option value="3000" selected>3 km</option><option value="5000">5 km</option></select></label>
+        </div>
+        <label class="full"><span data-t="dest"></span>
+          <div class="row"><input id="destName" maxlength="60" placeholder="—"><input id="destCoords" inputmode="decimal" placeholder="23.58, 58.38"><button type="button" id="destBtn" data-t="addDest"></button></div>
+        </label>
+        <ul id="dests" class="chips"></ul>
+
+        <h3 data-t="step3"></h3>
+        <p class="hint" data-t="provisional"></p>
+        <div id="weights" class="weights"></div>
+        <button type="button" id="resetW" class="ghost small" data-t="resetWeights"></button>
+
+        <button type="submit" id="runBtn" class="primary" data-t="run"></button>
+        <ul id="progress" class="progress"></ul>
+      </form>
+      <div id="map" class="map" aria-label="map"></div>
+    </div>
+  </section>
+
+  <!-- PROFILE / REPORT -->
+  <section id="tab-profile" class="tab">
+    <div class="actions no-print">
+      <button id="saveBtn" data-t="save"></button>
+      <button id="printBtn" data-t="print"></button>
+      <button id="jsonBtn" class="ghost" data-t="json"></button>
+      <span id="saveMsg" class="msg"></span>
+    </div>
+    <article id="report" class="report"></article>
+  </section>
+
+  <!-- COMPARE -->
+  <section id="tab-compare" class="tab">
+    <p class="hint" data-t="compareHint"></p>
+    <div id="compare"></div>
+  </section>
+
+  <!-- METHOD -->
+  <section id="tab-method" class="tab">
+    <div id="method" class="report"></div>
+  </section>
+</main>
+<footer class="foot" data-t="footer"></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
