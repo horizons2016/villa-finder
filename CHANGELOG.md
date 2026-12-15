@@ -19,3 +19,5 @@
 ## 2026-12-15 — isolated source-verification branch
 - Added a one-shot live diagnostic for the six existing adapters, with per-source status and safe metadata; no registry status promotion or production changes.
 - Added a controlled network-outage regression test and isolated CI workflow for non-production evaluation.
+
+- Actual smoke results: five sources retrieved and parsed; Overpass returned an error on the targeted retest. All 40 regressions passed on both runs. Registry records server probe evidence separately from browser status.
