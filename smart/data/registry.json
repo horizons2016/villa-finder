@@ -1,6 +1,6 @@
 {
   "schema": "rsp-dataset-registry-1",
-  "updated": "2026-12-12",
+  "updated": "2026-12-15",
   "statusLegend": {
     "local_verified": "Data file is in the repository and was read and profiled successfully.",
     "verified_runtime_pending": "Integrated in code and called from the user's browser at runtime; a live retrieval has NOT yet been confirmed by the team (the build sandbox has no network access to these hosts). Must be confirmed in a browser before claiming integration.",
@@ -93,7 +93,15 @@
       "quality": "Surface model; vertical accuracy < 4 m (90% LE) per product spec; cannot resolve plot grading",
       "lastRetrieval": null,
       "suitability": "neighbourhood terrain screening",
-      "status": "verified_runtime_pending"
+      "status": "verified_runtime_pending",
+      "serverProbe": {
+        "id": "open_meteo_elevation_copdem90",
+        "state": "retrieved_and_shape_validated",
+        "startedAt": "2026-12-15T02:31:28.827Z",
+        "observations": 1,
+        "retrievedAt": "2026-12-15T02:31:28.957Z",
+        "runId": 49447430036
+      }
     },
     {
       "id": "open_meteo_era5",
@@ -114,7 +122,15 @@
       "quality": "Reanalysis; underestimates local convective extremes; regional only",
       "lastRetrieval": null,
       "suitability": "regional climate context; NOT site-level",
-      "status": "verified_runtime_pending"
+      "status": "verified_runtime_pending",
+      "serverProbe": {
+        "id": "open_meteo_era5",
+        "state": "retrieved_and_shape_validated",
+        "startedAt": "2026-12-15T02:31:28.862Z",
+        "observations": 3,
+        "retrievedAt": "2026-12-15T02:31:29.510Z",
+        "runId": 49447430036
+      }
     },
     {
       "id": "open_meteo_cams_global",
@@ -131,7 +147,15 @@
       "quality": "Model output, not measurement; 92-day window is seasonal",
       "lastRetrieval": null,
       "suitability": "regional air-quality context only",
-      "status": "verified_runtime_pending"
+      "status": "verified_runtime_pending",
+      "serverProbe": {
+        "id": "open_meteo_cams_global",
+        "state": "retrieved_and_shape_validated",
+        "startedAt": "2026-12-15T02:31:28.864Z",
+        "observations": 2232,
+        "retrievedAt": "2026-12-15T02:31:29.632Z",
+        "runId": 49447430036
+      }
     },
     {
       "id": "osm_overpass",
@@ -149,7 +173,21 @@
       "quality": "Volunteer-mapped; absence of a feature ≠ absence in reality",
       "lastRetrieval": null,
       "suitability": "services proximity, wadi/coast proximity, industrial & road proxies",
-      "status": "verified_runtime_pending"
+      "status": "verified_runtime_pending",
+      "serverProbe": {
+        "id": "osm_overpass",
+        "state": "not_verified",
+        "startedAt": "2026-12-15T02:31:28.864Z",
+        "checkedAt": "2026-12-15T02:31:29.679Z",
+        "error": "overpass: unexpected response",
+        "runId": 49447430036,
+        "retest": {
+          "state": "not_verified",
+          "checkedAt": "2026-12-15T02:32:16.474Z",
+          "error": "overpass: unexpected response; fields=error",
+          "runId": 49447548176
+        }
+      }
     },
     {
       "id": "osrm_demo",
@@ -163,7 +201,15 @@
       "commercialReuse": "Demo server: no SLA, heavy/production use forbidden → self-host OSRM/Valhalla for production",
       "quality": "Free-flow speeds; no traffic",
       "lastRetrieval": null,
-      "status": "verified_runtime_pending"
+      "status": "verified_runtime_pending",
+      "serverProbe": {
+        "id": "osrm_demo",
+        "state": "retrieved_and_shape_validated",
+        "startedAt": "2026-12-15T02:31:28.866Z",
+        "observations": 1,
+        "retrievedAt": "2026-12-15T02:31:29.575Z",
+        "runId": 49447430036
+      }
     },
     {
       "id": "nominatim",
@@ -173,22 +219,138 @@
       "access": "explicit search button only (no autocomplete), max 1 req/s",
       "license": "ODbL",
       "commercialReuse": "Light use only under OSMF usage policy",
-      "status": "verified_runtime_pending"
+      "status": "verified_runtime_pending",
+      "serverProbe": {
+        "id": "nominatim",
+        "state": "retrieved_and_shape_validated",
+        "startedAt": "2026-12-15T02:31:28.867Z",
+        "observations": 2,
+        "retrievedAt": "2026-12-15T02:31:29.510Z",
+        "runId": 49447430036
+      }
     },
-    { "id": "copernicus_dem_glo30", "name": "Copernicus DEM GLO-30 COGs (AWS Open Data)", "url": "https://registry.opendata.aws/copernicus-dem/", "spatialResolution": "30 m DSM", "access": "S3 COG, range requests; needs backend (rasterio) or CORS-enabled tile proxy", "license": "Copernicus DEM licence (free, attribution)", "status": "planned", "phase": 2, "note": "Upgrade from 90 m to 30 m terrain once a backend exists." },
-    { "id": "esa_worldcover", "name": "ESA WorldCover 10 m (2020, 2021)", "url": "https://esa-worldcover.org", "spatialResolution": "10 m", "license": "CC BY 4.0", "status": "planned", "phase": 2, "note": "Land cover & built-up share." },
-    { "id": "jrc_gsw", "name": "JRC Global Surface Water 1984–2021", "url": "https://global-surface-water.appspot.com", "spatialResolution": "30 m", "license": "Copernicus/JRC free use with attribution", "status": "planned", "phase": 2, "note": "Observed water occurrence — evidence of historical inundation." },
-    { "id": "sentinel2_l2a", "name": "Copernicus Sentinel-2 L2A (via STAC)", "spatialResolution": "10 m", "license": "Copernicus free & open", "status": "planned", "phase": 2, "note": "Change detection, NDVI; needs backend STAC + COG reads." },
-    { "id": "sentinel1_grd", "name": "Copernicus Sentinel-1 GRD", "spatialResolution": "10 m SAR", "license": "Copernicus free & open", "status": "planned", "phase": 2, "note": "Flood-event water mapping after storms (e.g. Shaheen 2021)." },
-    { "id": "landsat_89", "name": "Landsat 8/9 C2 L2", "spatialResolution": "30 m (LST 100 m)", "license": "USGS public domain", "status": "planned", "phase": 2, "note": "Land surface temperature, long time series." },
-    { "id": "gpm_imerg", "name": "NASA GPM IMERG", "spatialResolution": "0.1°", "license": "NASA open", "status": "planned", "phase": 2, "note": "Satellite rainfall for storm events; Earthdata login required." },
-    { "id": "sentinel5p", "name": "Sentinel-5P TROPOMI NO₂", "spatialResolution": "~5.5 km", "status": "planned", "phase": 2 },
-    { "id": "overture_buildings", "name": "Overture Maps buildings & places", "url": "https://overturemaps.org", "license": "ODbL / CDLA", "status": "planned", "phase": 2, "note": "Building footprints for density and shading." },
-    { "id": "oman_nsa", "name": "Oman National Survey & Geospatial Information Authority", "status": "pending_authorization", "note": "Cadastral/official base maps — needs agreement." },
-    { "id": "oman_mohup", "name": "Ministry of Housing & Urban Planning (krooki, land use, hazard zoning)", "status": "pending_authorization", "note": "Authoritative plot, zoning and wadi setback data." },
-    { "id": "ncsi", "name": "NCSI / Oman National Data Portal", "url": "https://data.gov.om", "status": "planned", "phase": 3, "note": "Population, housing statistics; check for transaction indices." },
-    { "id": "oman_meteorology", "name": "Oman Meteorology (station data, cyclone records)", "status": "pending_authorization" },
-    { "id": "tomtom_traffic", "name": "TomTom Traffic / Routing API", "status": "blocked", "phase": 3, "note": "Paid key; must be proxied server-side." },
-    { "id": "rai_field_surveys", "name": "RAI Insights neighbourhood surveys", "status": "planned", "phase": 2, "note": "Aggregated cells only (k ≥ 10)." }
-  ]
+    {
+      "id": "copernicus_dem_glo30",
+      "name": "Copernicus DEM GLO-30 COGs (AWS Open Data)",
+      "url": "https://registry.opendata.aws/copernicus-dem/",
+      "spatialResolution": "30 m DSM",
+      "access": "S3 COG, range requests; needs backend (rasterio) or CORS-enabled tile proxy",
+      "license": "Copernicus DEM licence (free, attribution)",
+      "status": "planned",
+      "phase": 2,
+      "note": "Upgrade from 90 m to 30 m terrain once a backend exists."
+    },
+    {
+      "id": "esa_worldcover",
+      "name": "ESA WorldCover 10 m (2020, 2021)",
+      "url": "https://esa-worldcover.org",
+      "spatialResolution": "10 m",
+      "license": "CC BY 4.0",
+      "status": "planned",
+      "phase": 2,
+      "note": "Land cover & built-up share."
+    },
+    {
+      "id": "jrc_gsw",
+      "name": "JRC Global Surface Water 1984–2021",
+      "url": "https://global-surface-water.appspot.com",
+      "spatialResolution": "30 m",
+      "license": "Copernicus/JRC free use with attribution",
+      "status": "planned",
+      "phase": 2,
+      "note": "Observed water occurrence — evidence of historical inundation."
+    },
+    {
+      "id": "sentinel2_l2a",
+      "name": "Copernicus Sentinel-2 L2A (via STAC)",
+      "spatialResolution": "10 m",
+      "license": "Copernicus free & open",
+      "status": "planned",
+      "phase": 2,
+      "note": "Change detection, NDVI; needs backend STAC + COG reads."
+    },
+    {
+      "id": "sentinel1_grd",
+      "name": "Copernicus Sentinel-1 GRD",
+      "spatialResolution": "10 m SAR",
+      "license": "Copernicus free & open",
+      "status": "planned",
+      "phase": 2,
+      "note": "Flood-event water mapping after storms (e.g. Shaheen 2021)."
+    },
+    {
+      "id": "landsat_89",
+      "name": "Landsat 8/9 C2 L2",
+      "spatialResolution": "30 m (LST 100 m)",
+      "license": "USGS public domain",
+      "status": "planned",
+      "phase": 2,
+      "note": "Land surface temperature, long time series."
+    },
+    {
+      "id": "gpm_imerg",
+      "name": "NASA GPM IMERG",
+      "spatialResolution": "0.1°",
+      "license": "NASA open",
+      "status": "planned",
+      "phase": 2,
+      "note": "Satellite rainfall for storm events; Earthdata login required."
+    },
+    {
+      "id": "sentinel5p",
+      "name": "Sentinel-5P TROPOMI NO₂",
+      "spatialResolution": "~5.5 km",
+      "status": "planned",
+      "phase": 2
+    },
+    {
+      "id": "overture_buildings",
+      "name": "Overture Maps buildings & places",
+      "url": "https://overturemaps.org",
+      "license": "ODbL / CDLA",
+      "status": "planned",
+      "phase": 2,
+      "note": "Building footprints for density and shading."
+    },
+    {
+      "id": "oman_nsa",
+      "name": "Oman National Survey & Geospatial Information Authority",
+      "status": "pending_authorization",
+      "note": "Cadastral/official base maps — needs agreement."
+    },
+    {
+      "id": "oman_mohup",
+      "name": "Ministry of Housing & Urban Planning (krooki, land use, hazard zoning)",
+      "status": "pending_authorization",
+      "note": "Authoritative plot, zoning and wadi setback data."
+    },
+    {
+      "id": "ncsi",
+      "name": "NCSI / Oman National Data Portal",
+      "url": "https://data.gov.om",
+      "status": "planned",
+      "phase": 3,
+      "note": "Population, housing statistics; check for transaction indices."
+    },
+    {
+      "id": "oman_meteorology",
+      "name": "Oman Meteorology (station data, cyclone records)",
+      "status": "pending_authorization"
+    },
+    {
+      "id": "tomtom_traffic",
+      "name": "TomTom Traffic / Routing API",
+      "status": "blocked",
+      "phase": 3,
+      "note": "Paid key; must be proxied server-side."
+    },
+    {
+      "id": "rai_field_surveys",
+      "name": "RAI Insights neighbourhood surveys",
+      "status": "planned",
+      "phase": 2,
+      "note": "Aggregated cells only (k ≥ 10)."
+    }
+  ],
+  "serverProbeNote": "Server-side diagnostic evidence only; browser runtime status is not promoted and commercial clearance remains separate."
 }

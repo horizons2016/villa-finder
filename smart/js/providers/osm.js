@@ -19,15 +19,15 @@ export function buildOverpassQuery(lat, lng, r = {}) {
   node["highway"="bus_stop"]${a(R.poi)};
   node["public_transport"="platform"]${a(R.poi)};
 )->.pois;
-.pois out center tags;
+.pois out body center;
 way["waterway"~"^(wadi|river|stream|drain|canal|ditch)$"]${a(R.water)}->.water;
-.water out geom tags;
+.water out body geom;
 way["natural"="coastline"]${a(R.coast)}->.coast;
-.coast out geom;
+.coast out body geom;
 nwr["landuse"="industrial"]${a(R.industrial)}->.ind;
-.ind out center tags;
+.ind out body center;
 way["highway"~"^(motorway|trunk|primary)$"]${a(R.road)}->.roads;
-.roads out geom tags;`;
+.roads out body geom;`;
 }
 
 export async function overpass(lat, lng, radii, { fetchImpl } = {}) {
@@ -42,7 +42,11 @@ export async function overpass(lat, lng, radii, { fetchImpl } = {}) {
     timeoutMs: 70000,
     fetchImpl,
   });
-  if (!Array.isArray(res.data?.elements)) throw new Error('overpass: unexpected response');
+  if (!Array.isArray(res.data?.elements)) {
+    const keys = res.data && typeof res.data === 'object' ? Object.keys(res.data).slice(0, 12).join(',') : 'none';
+    throw new Error(`overpass: unexpected response; fields=${keys}`);
+  }
+  if (res.data.remark) throw new Error('overpass: partial result reported by provider');
   return { ...res, query: q, source: 'osm_overpass', osmBase: res.data.osm3s?.timestamp_osm_base || null };
 }
 

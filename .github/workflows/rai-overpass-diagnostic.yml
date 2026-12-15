@@ -1,0 +1,36 @@
+name: RAI Overpass diagnostic (targeted)
+on:
+  push:
+    branches: [ai/source-verification-20261215]
+    paths: ['.github/workflows/rai-overpass-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  overpass-diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Regression suite
+        working-directory: smart
+        run: npm test
+      - name: One targeted diagnostic request
+        working-directory: smart
+        run: |
+          node --input-type=module <<'EOF'
+          import { overpass, elPoint } from './js/providers/osm.js';
+          import assert from 'node:assert/strict';
+          const fetchImpl = (url, opt) => fetch(url, { ...opt, redirect: 'error', headers: { ...opt.headers, 'User-Agent': 'RAI-Smart-Property/0.1 (https://github.com/horizons2016/villa-finder)', Accept: 'application/json' } });
+          try {
+            const r = await overpass(23.588, 58.3829, { poi: 1000, water: 500, coast: 500, industrial: 500, road: 1000 }, { fetchImpl });
+            const usable = r.data.elements.filter(e => { const p = elPoint(e); return p && Number.isFinite(p.lat) && Number.isFinite(p.lng); }).length;
+            assert(usable > 0, 'No geometrically usable elements');
+            console.log(JSON.stringify({id: 'osm_overpass', state: 'retrieved_and_shape_validated', observations: r.data.elements.length, geocoded: usable, retrievedAt: r.retrievedAt, sourceTimestamp: r.osmBase}));
+          } catch(e) {
+            console.error(JSON.stringify({id: 'osm_overpass', state: 'not_verified', checkedAt: new Date().toISOString(), error: String(e.message).slice(0,300)}));
+            process.exitCode = 1;
+          }
+          EOF

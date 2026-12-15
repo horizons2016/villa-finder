@@ -74,3 +74,13 @@ ok 39 - pipeline is reproducible for identical inputs
 # pass 39
 # fail 0
 ```
+
+## 2026-12-15 — source verification checkpoint
+- New smoke script syntax check: passed (`node --check smart/scripts/verify-sources.mjs`).
+- New outage regression: 1/1 passed (`node --test smart/tests/source-smoke.test.js`); all six failures were explicitly classified, no retries or false retrieval timestamps.
+- Existing 39 tests above are historical evidence, not rerun in this local check. Full suite and live smoke are configured for the isolated CI branch; no result is claimed until the run is verified. No provider statuses advanced, and no production usage approved.
+
+## Live CI evidence — 2026-12-15
+- [Initial CI run](https://github.com/horizons2016/villa-finder/actions/runs/49447430036): 40/40 offline tests passed; 5/6 source adapters retrieved and validated real sample responses from the server environment: elevation (1 value), ERA5 (3 daily records), CAMS (2,232 hourly timestamps), OSRM (1 route), Nominatim (2 results). Overpass returned an unexpected JSON response; not verified.
+- [Targeted Overpass retest](https://github.com/horizons2016/villa-finder/actions/runs/49447548176): 40/40 offline tests passed after fixing output verbosity to preserve geometry. The single live retest returned a JSON `error` field instead of `elements`; the root cause is not established. No further automated retries or false success claims.
+- The registry now records separate `serverProbe` evidence for all six; browser-level/runtime status remains pending. No scheduled refresh or production deployment and no change to usage rights.
