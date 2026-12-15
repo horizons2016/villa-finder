@@ -74,3 +74,8 @@ ok 39 - pipeline is reproducible for identical inputs
 # pass 39
 # fail 0
 ```
+
+## 2026-12-15 — source verification checkpoint
+- New smoke script syntax check: passed (`node --check smart/scripts/verify-sources.mjs`).
+- New outage regression: 1/1 passed (`node --test smart/tests/source-smoke.test.js`); all six failures were explicitly classified, no retries or false retrieval timestamps.
+- Existing 39 tests above are historical evidence, not rerun in this local check. Full suite and live smoke are configured for the isolated CI branch; no result is claimed until the run is verified. No provider statuses advanced, and no production usage approved.
