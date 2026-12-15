@@ -15,3 +15,7 @@
 
 ### Unchanged
 - `/`, `/muscat/`, `/jaalan/` and all `data/` files.
+
+## 2026-12-15 — isolated source-verification branch
+- Added a one-shot live diagnostic for the six existing adapters, with per-source status and safe metadata; no registry status promotion or production changes.
+- Added a controlled network-outage regression test and isolated CI workflow for non-production evaluation.
