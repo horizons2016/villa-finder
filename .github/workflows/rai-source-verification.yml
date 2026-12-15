@@ -1,0 +1,37 @@
+name: RAI source verification (one-shot evaluation)
+on:
+  push:
+    branches: [ai/source-verification-20261215]
+    paths:
+      - '.github/workflows/rai-source-verification.yml'
+      - 'smart/scripts/verify-sources.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rai-source-verification
+  cancel-in-progress: false
+jobs:
+  verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Offline regression tests
+        working-directory: smart
+        run: npm test
+      - name: One-shot provider connectivity and shape verification
+        if: always()
+        working-directory: smart
+        run: node scripts/verify-sources.mjs --live
+      - name: Preserve diagnostic metadata
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rai-source-health
+          path: smart/source-health.json
+          if-no-files-found: warn
+          retention-days: 7
